@@ -56,7 +56,7 @@ $notifUrl = $role === 'Utilisateur' ? site_url('utilisateur/notifications') : '#
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= esc($title ?? 'Socolait KPI') ?> | Socolait KPI</title>
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <link rel="stylesheet" href="<?= base_url('assets/css/app.css') ?>">
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
 

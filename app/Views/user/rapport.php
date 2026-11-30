@@ -138,7 +138,7 @@ $iconCal = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width=
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="<?= base_url('assets/js/chart.umd.min.js') ?>"></script>
 <script>
 (function () {
     const KPIS  = <?= json_encode($kpisJs, $flags) ?>;

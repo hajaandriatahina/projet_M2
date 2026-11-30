@@ -20,8 +20,17 @@ class PlanAction extends BaseController
         // KPI attribués à CET utilisateur (liste du formulaire)
         $kpis = $this->mesKpi($userId);
 
+        // Arrivée depuis une notification : ?kpi=ID&date=YYYY-MM-DD -> formulaire pré-rempli (nom du KPI + date)
+        $prefill = null;
+        $kpiGet  = (int) $this->request->getGet('kpi');
+        $dateGet = (string) $this->request->getGet('date');
+        if ($kpiGet > 0 && $this->dateValide($dateGet)
+            && in_array($kpiGet, array_map('intval', array_column($kpis, 'id_configuration')), true)) {
+            $prefill = ['id_configuration' => $kpiGet, 'date_kpi' => $dateGet];
+        }
+
         $plans = $db->table('plan_action p')
-            ->select('p.id, p.id_configuration, p.observation, p.action, p.responsable, p.echeance, n.nom AS nom_kpi, n.departement')
+            ->select('p.id, p.id_configuration, p.observation, p.action, p.responsable, p.echeance, p.date_kpi, n.nom AS nom_kpi, n.departement')
             ->join('configuration c', 'c.id = p.id_configuration')
             ->join('nom_kpi n', 'n.id = c.id_nom')
             ->where('c.id_user', $userId)
@@ -34,6 +43,7 @@ class PlanAction extends BaseController
             'notifCount' => 0,
             'kpis'       => $kpis,
             'plans'      => $plans,
+            'prefill'    => $prefill,
         ]);
     }
 
@@ -51,6 +61,7 @@ class PlanAction extends BaseController
         $action      = trim((string) $this->request->getPost('action'));
         $responsable = trim((string) $this->request->getPost('responsable'));
         $echeance    = trim((string) $this->request->getPost('echeance'));
+        $dateKpi     = trim((string) $this->request->getPost('date_kpi'));   // date du KPI (depuis une notification)
 
         // ---- Validation ----
         if ($action === '' || mb_strlen($action) > 1000) {
@@ -65,6 +76,9 @@ class PlanAction extends BaseController
         if (! $this->dateValide($echeance)) {
             return $this->retour('error', "L'échéance est invalide.");
         }
+        if ($dateKpi !== '' && ! $this->dateValide($dateKpi)) {
+            return $this->retour('error', 'La date du KPI est invalide.');
+        }
 
         // ---- Sécurité : le KPI doit être attribué à l'utilisateur en session ----
         $mesConfigs = array_map('intval', array_column($this->mesKpi($userId), 'id_configuration'));
@@ -78,6 +92,7 @@ class PlanAction extends BaseController
             'action'           => $action,
             'responsable'      => $responsable,
             'echeance'         => $echeance,
+            'date_kpi'         => $dateKpi !== '' ? $dateKpi : null,
         ];
 
         if ($id > 0) {

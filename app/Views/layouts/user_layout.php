@@ -5,9 +5,12 @@
  *
  * Variables attendues (envoyées par le contrôleur) :
  *   $title        : titre de la page
- *   $notifCount   : nombre de notifications non lues (défaut 0)
  * Variables de session attendues (remplies au login) :
- *   nom, prenom, departement, photo (optionnel)
+ *   id, nom, prenom, departement, photo (optionnel)
+ *
+ * Le nombre de notifications est calculé ici à chaque page (App\Libraries\NotificationKpi) :
+ * il reste donc affiché partout (tableau de bord, Mes KPI, Plan d'action, Rapport…),
+ * quelle que soit la valeur « notifCount » envoyée par le contrôleur.
  *
  * Utilisation dans une vue :
  *   <?= $this->extend('layouts/user_layout') ?>
@@ -21,20 +24,27 @@ $fullName   = trim($prenom . ' ' . $nom) ?: 'Utilisateur';
 $departement = $session->get('departement') ?? 'Non défini';
 $photo      = $session->get('photo');
 $initiales  = strtoupper(mb_substr($prenom ?: $nom ?: 'U', 0, 1) . mb_substr($nom ?: '', 0, 1));
-$notifCount = $notifCount ?? 0;
 
-// Menu latéral (exactement 5 entrées)
+// Nombre de notifications KPI à traiter (valeur hors objectif sans plan d'action) — affiché sur toutes les pages
+try {
+    $notifCount = (new \App\Libraries\NotificationKpi())->compter((int) $session->get('id'));
+} catch (\Throwable $e) {
+    log_message('error', 'Layout notifications : ' . $e->getMessage());
+    $notifCount = 0;   // une erreur de calcul ne doit jamais bloquer l'affichage de la page
+}
+
+// Menu latéral
 $uri = service('uri');
 $seg = $uri->getTotalSegments() >= 2 ? $uri->getSegment(2) : '';
 
 $menu = [
     ['key' => 'dashboard',     'label' => 'Tableau de bord',  'url' => site_url('utilisateur/dashboard'),     'icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
     ['key' => 'mes-kpi',       'label' => 'Mes KPI, Objectif', 'url' => site_url('utilisateur/mes-kpi'),       'icon' => 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z'],
-        ['key' => 'plan-action',   'label' => "Plan d'action",     'url' => site_url('utilisateur/plan-action'),   'icon' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4'],
-            ['key' => 'rapport',       'label' => 'Rapport',           'url' => site_url('utilisateur/rapport'),       'icon' => 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
+    ['key' => 'plan-action',   'label' => "Plan d'action",     'url' => site_url('utilisateur/plan-action'),   'icon' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4'],
+    ['key' => 'rapport',       'label' => 'Rapport',           'url' => site_url('utilisateur/rapport'),       'icon' => 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
     ['key' => 'notifications', 'label' => 'Notifications',    'url' => site_url('utilisateur/notifications'), 'icon' => 'M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9'],
     ['key' => 'profil',        'label' => 'Mon profil',       'url' => site_url('utilisateur/profil'),        'icon' => 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z'],
-]; 
+];
 
 ?>
 <!DOCTYPE html>
@@ -43,7 +53,7 @@ $menu = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= esc($title ?? 'Socolait KPI') ?> | Socolait KPI</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="<?= base_url('assets/css/app.css') ?>">
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
 
@@ -71,7 +81,7 @@ $menu = [
                 </svg>
                 <span class="flex-1"><?= $item['label'] ?></span>
                 <?php if ($item['key'] === 'notifications' && $notifCount > 0): ?>
-                    <span class="text-xs font-semibold bg-rose-500 text-white rounded-full px-2 py-0.5"><?= $notifCount ?></span>
+                    <span class="text-xs font-semibold bg-rose-500 text-white rounded-full px-2 py-0.5"><?= $notifCount > 99 ? '99+' : $notifCount ?></span>
                 <?php endif; ?>
             </a>
         <?php endforeach; ?>

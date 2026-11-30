@@ -111,6 +111,13 @@ $flags = JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | 
                         <input id="mDep" type="text" readonly tabindex="-1" placeholder="Rempli automatiquement selon le KPI"
                                class="w-full rounded-lg border border-slate-200 bg-slate-50 text-slate-600 px-3 py-2 text-sm">
                     </div>
+                    <!-- Date du KPI : remplie automatiquement depuis une notification -->
+                    <div id="wrapDateKpi" class="hidden">
+                        <label for="mDateKpiAff" class="block text-sm font-semibold text-slate-700 mb-1">Date du KPI</label>
+                        <input id="mDateKpiAff" type="text" readonly tabindex="-1"
+                               class="w-full rounded-lg border border-slate-200 bg-slate-50 text-slate-600 px-3 py-2 text-sm">
+                        <input type="hidden" name="date_kpi" id="mDateKpi" value="">
+                    </div>
                 </div>
 
                 <!-- Colonne droite -->
@@ -208,7 +215,7 @@ $flags = JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | 
             return `<tr class="hover:bg-slate-50 align-top">
                 <td class="p-3 text-slate-500">${debut + i + 1}</td>
                 <td class="p-3 font-medium text-slate-800">${esc(p.action)}</td>
-                <td class="p-3 text-slate-700">${esc(p.nom_kpi)}</td>
+                <td class="p-3 text-slate-700">${esc(p.nom_kpi)}${p.date_kpi ? `<span class="block text-xs text-slate-400">du ${fmtDate(p.date_kpi)}</span>` : ''}</td>
                 <td class="p-3 text-slate-600">${esc(p.departement)}</td>
                 <td class="p-3 text-slate-600">${esc(p.observation) || '<span class="text-slate-300">—</span>'}</td>
                 <td class="p-3 text-slate-700">${esc(p.responsable)}</td>
@@ -261,6 +268,9 @@ $flags = JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | 
         $('mObs').value    = p ? (p.observation || '') : '';
         $('mResp').value   = p ? p.responsable : '';
         $('mEch').value    = p ? p.echeance : '';
+        $('mDateKpi').value    = p ? (p.date_kpi || '') : '';
+        $('mDateKpiAff').value = fmtDate($('mDateKpi').value);
+        $('wrapDateKpi').classList.toggle('hidden', !$('mDateKpi').value);
         majDep();
     }
 
@@ -317,6 +327,14 @@ $flags = JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | 
 
     remplirFiltres();
     rendre();
+
+    // Arrivée depuis une notification (« Résoudre ce problème ») : formulaire ouvert avec le KPI et la date
+    const PRE = <?= json_encode($prefill ?? null, $flags) ?>;
+    if (PRE) {
+        ouvrir('ajouter', {id: 0, id_configuration: PRE.id_configuration, action: '', observation: '',
+                           responsable: '', echeance: '', date_kpi: PRE.date_kpi});
+        history.replaceState(null, '', location.pathname);   // un rechargement ne rouvre pas le formulaire
+    }
 })();
 </script>
 

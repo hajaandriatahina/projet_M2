@@ -38,6 +38,11 @@ $routes->group('utilisateur', ['filter' => 'role:Utilisateur', 'namespace' => 'A
     $routes->get('rapport', 'Rapport::index');
 $routes->post('plan-action/enregistrer', 'PlanAction::enregistrer');
 $routes->post('plan-action/supprimer',   'PlanAction::supprimer');
+$routes->get('utilisateur/notifications', 'Notifications::index');
+$routes->get('utilisateur/profil',               'User\Profil::index');
+$routes->post('utilisateur/profil/informations', 'User\Profil::informations');
+$routes->post('utilisateur/profil/photo',        'User\Profil::photo');
+$routes->post('utilisateur/profil/mot-de-passe', 'User\Profil::motDePasse');
 });
 
 $routes->group('admin', ['namespace' => 'App\Controllers\Admin' ], function ($routes) {

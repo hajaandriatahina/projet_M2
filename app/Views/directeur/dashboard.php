@@ -52,7 +52,7 @@ $kpis = $kpis ?? [];
     <div class="overflow-x-auto"><table class="min-w-full text-sm" id="tbl"></table></div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="<?= base_url('assets/js/chart.umd.min.js') ?>"></script>
 <script>
 const KPIS = <?= json_encode($kpis, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 

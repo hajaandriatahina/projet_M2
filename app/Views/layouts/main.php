@@ -32,7 +32,7 @@ $initials  = ui_initials($prenom, $nom);
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- DÉVELOPPEMENT : Tailwind CDN. PRODUCTION : css/tailwind.css recompilé. -->
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <link rel="stylesheet" href="<?= base_url('assets/css/app.css') ?>">
     <script>
         tailwind.config = {
             theme: {
