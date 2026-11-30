@@ -3,7 +3,7 @@
 // Variable envoyée par Directeur::dashboard() : $kpis (voir le contrôleur)
 $kpis = $kpis ?? [];
 ?>
-<?= $this->extend('layouts/app_layout') ?>
+<?= $this->extend('layouts/directeur_layout') ?>
 
 <?= $this->section('content') ?>
 

@@ -20,16 +20,26 @@ class NotificationKpi
         return count($this->liste($userId));
     }
 
+    /** Directeur : nombre de notifications de TOUS les utilisateurs */
+    public function compterTous(): int
+    {
+        return count($this->liste(null));
+    }
+
     /**
      * @return array<int, array<string, mixed>> notifications, les plus récentes d'abord
      */
-    public function liste(int $userId): array
+    public function liste(?int $userId): array   // null = tous les utilisateurs (directeur)
     {
         $db = db_connect();
 
         // « sens » : 'min' = plus bas est mieux (notification si la valeur est SUPÉRIEURE à l'objectif).
         // Sans colonne sens dans nom_kpi, tous les KPI sont considérés « plus haut est mieux ».
         $sens = $db->fieldExists('sens', 'nom_kpi') ? 'n.sens' : "'max'";
+
+        // Utilisateur : seulement ses KPI ; directeur ($userId = null) : tous les KPI
+        $filtreUser = $userId !== null ? 'AND c.id_user = ?' : '';
+        $params     = $userId !== null ? [$userId] : [];
 
         $depuis = static fn (string $f) => date('Y-m-d', strtotime('-' . self::FENETRE_MOIS[$f] . ' month'));
 
@@ -52,8 +62,8 @@ class NotificationKpi
                 FROM saisie_kpi s
                 JOIN configuration c ON c.id = s.id_configuration
                 JOIN nom_kpi n       ON n.id = c.id_nom
-                WHERE c.id_user = ?
-                  AND s.type = 'valeur'
+                WHERE s.type = 'valeur'
+                  {$filtreUser}
                   AND s.date_saisie >= CASE
                         WHEN LOWER(n.frequence) LIKE 'mens%'  THEN CAST(? AS date)
                         WHEN LOWER(n.frequence) LIKE 'hebdo%' THEN CAST(? AS date)
@@ -63,12 +73,11 @@ class NotificationKpi
                                      AND p.date_kpi = s.date_saisie)
                 ORDER BY s.date_saisie DESC, n.nom ASC";
 
-        $rows = $db->query($sql, [
-            $userId,
+        $rows = $db->query($sql, array_merge($params, [
             $depuis('mensuel'),
             $depuis('hebdomadaire'),
             $depuis('journalier'),
-        ])->getResultArray();
+        ]))->getResultArray();
 
         $out = [];
         foreach ($rows as $r) {
