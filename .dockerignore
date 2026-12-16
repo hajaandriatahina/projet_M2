@@ -1,0 +1,17 @@
+
+.env
+.env.*
+!.env.example
+
+.git
+.gitignore
+
+node_modules/
+vendor/
+
+tests/
+.phpunit.cache/
+
+writable/cache/*
+writable/logs/*
+writable/session/*

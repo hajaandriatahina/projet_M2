@@ -1,7 +1,8 @@
 <?php
 /**
  * app/Views/layouts/user_layout.php
- * Layout de l'interface UTILISATEUR (Sidebar + Header) — CodeIgniter 4 + Tailwind CSS
+ * Layout de l'interface UTILISATEUR (Sidebar + Header) — CodeIgniter 4
+ * Sidebar : logo Socolait (image) — Header : logo BASAN (image) — aucun CDN
  *
  * Variables attendues (envoyées par le contrôleur) :
  *   $title        : titre de la page
@@ -17,13 +18,18 @@
  *   <?= $this->section('content') ?> ... <?= $this->endSection() ?>
  */
 
-$session    = session();
-$nom        = $session->get('nom') ?? '';
-$prenom     = $session->get('prenom') ?? '';
-$fullName   = trim($prenom . ' ' . $nom) ?: 'Utilisateur';
+$session     = session();
+$nom         = $session->get('nom') ?? '';
+$prenom      = $session->get('prenom') ?? '';
+$fullName    = trim($prenom . ' ' . $nom) ?: 'Utilisateur';
 $departement = $session->get('departement') ?? 'Non défini';
-$photo      = $session->get('photo');
-$initiales  = strtoupper(mb_substr($prenom ?: $nom ?: 'U', 0, 1) . mb_substr($nom ?: '', 0, 1));
+$photo       = $session->get('photo');
+$email       = (string) ($session->get('email') ?? '');
+$initiales   = strtoupper(mb_substr($prenom ?: $nom ?: 'U', 0, 1) . mb_substr($nom ?: '', 0, 1));
+
+// Images (dossier public/assets/images/)
+$logoSocolait = base_url('assets/images/logo-socolait.png');
+$logoBasan    = base_url('assets/images/logo-basan.png');
 
 // Nombre de notifications KPI à traiter (valeur hors objectif sans plan d'action) — affiché sur toutes les pages
 try {
@@ -38,14 +44,12 @@ $uri = service('uri');
 $seg = $uri->getTotalSegments() >= 2 ? $uri->getSegment(2) : '';
 
 $menu = [
-    ['key' => 'dashboard',     'label' => 'Tableau de bord',  'url' => site_url('utilisateur/dashboard'),     'icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
-    ['key' => 'mes-kpi',       'label' => 'Mes KPI, Objectif', 'url' => site_url('utilisateur/mes-kpi'),       'icon' => 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z'],
-    ['key' => 'plan-action',   'label' => "Plan d'action",     'url' => site_url('utilisateur/plan-action'),   'icon' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4'],
-    ['key' => 'rapport',       'label' => 'Rapport',           'url' => site_url('utilisateur/rapport'),       'icon' => 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
-    ['key' => 'notifications', 'label' => 'Notifications',    'url' => site_url('utilisateur/notifications'), 'icon' => 'M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9'],
-    ['key' => 'profil',        'label' => 'Mon profil',       'url' => site_url('utilisateur/profil'),        'icon' => 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z'],
+    ['key' => 'dashboard',   'label' => 'Tableau de bord',  'url' => site_url('utilisateur/dashboard'),   'icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
+    ['key' => 'mes-kpi',     'label' => 'Mes KPI, Objectif', 'url' => site_url('utilisateur/mes-kpi'),     'icon' => 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z'],
+    ['key' => 'plan-action', 'label' => "Plan d'action",     'url' => site_url('utilisateur/plan-action'), 'icon' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4'],
+    ['key' => 'rapport',     'label' => 'Rapport',           'url' => site_url('utilisateur/rapport'),     'icon' => 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
+    ['key' => 'profil',      'label' => 'Mon profil',        'url' => site_url('utilisateur/profil'),      'icon' => 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z'],
 ];
-
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -54,6 +58,22 @@ $menu = [
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= esc($title ?? 'Socolait KPI') ?> | Socolait KPI</title>
     <link rel="stylesheet" href="<?= base_url('assets/css/app.css') ?>">
+    <style>
+        /* Couleurs Socolait (remplacent la config Tailwind du CDN) */
+        .bg-sidebar      { background: linear-gradient(180deg, #ffffff 0%, #f1f6ff 100%); border-right: 1px solid #e2e8f0; }
+        .sb-texte        { color: #475569; }
+        .sb-texte:hover  { background-color: #eaf2ff; color: #1e3a8a; }
+        .sb-actif        { background: linear-gradient(135deg, #2563eb, #1e40af); color: #fff; box-shadow: 0 4px 10px rgba(37,99,235,.25); }
+        .sb-actif svg    { color: #fff; }
+        .sb-logout       { color: #64748b; }
+        .sb-logout:hover { background-color: #fee2e2; color: #dc2626; }
+        .text-brand      { color: #0d1b4a; }
+        .bg-brand        { background-color: #151c6b; }
+        .ring-brand      { box-shadow: 0 0 0 2px #e0e7ff; }
+        .hover-brand:hover { background-color: #eef2ff; color: #0d1b4a; }
+        .hover-icone:hover { color: #0d1b4a; }
+        .badge-role      { background-color: #e0e7ff; color: #1e3a8a; }
+    </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
 
@@ -62,35 +82,45 @@ $menu = [
 
 <!-- ===================== SIDEBAR ===================== -->
 <aside id="sidebar"
-       class="fixed inset-y-0 left-0 z-40 w-64 bg-gradient-to-b from-violet-700 to-violet-900 text-white
-              flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+       class="bg-sidebar fixed inset-y-0 left-0 z-40 w-64 text-slate-700
+              flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-lg">
 
-    <!-- Logo (visible aussi dans la sidebar en mobile) -->
-    <div class="h-16 flex items-center gap-3 px-6 border-b border-white/10 lg:hidden">
-        <span class="text-lg font-bold">Socolait KPI</span>
+    <!-- Logo Socolait (image) -->
+    <div class="px-4 pt-3 pb-4">
+        <a href="<?= site_url('utilisateur/dashboard') ?>" class="block">
+            <img src="<?= $logoSocolait ?>" alt="Socolait" class="block mx-auto w-20 h-20">
+        </a>
+        <p class="mt-2 text-center text-[11px] text-slate-500 font-medium tracking-wide">
+            Groupe BASAN · KPI
+        </p>
     </div>
 
-    <nav class="flex-1 px-3 py-6 space-y-1 overflow-y-auto">
+    <!-- Navigation -->
+    <nav class="flex-1 px-3 py-2 space-y-1 overflow-y-auto">
         <?php foreach ($menu as $item): ?>
             <?php $active = ($seg === $item['key']) || ($item['key'] === 'dashboard' && $seg === ''); ?>
             <a href="<?= $item['url'] ?>"
-               class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition
-                      <?= $active ? 'bg-white text-violet-700 shadow' : 'text-violet-100 hover:bg-white/10' ?>">
+               class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition
+                      <?= $active
+                          ? 'sb-actif'
+                          : 'sb-texte' ?>">
                 <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="<?= $item['icon'] ?>"/>
                 </svg>
                 <span class="flex-1"><?= $item['label'] ?></span>
                 <?php if ($item['key'] === 'notifications' && $notifCount > 0): ?>
-                    <span class="text-xs font-semibold bg-rose-500 text-white rounded-full px-2 py-0.5"><?= $notifCount > 99 ? '99+' : $notifCount ?></span>
+                    <span class="text-xs font-semibold bg-rose-500 text-white rounded-full px-2 py-0.5">
+                        <?= $notifCount > 99 ? '99+' : $notifCount ?>
+                    </span>
                 <?php endif; ?>
             </a>
         <?php endforeach; ?>
     </nav>
 
     <!-- Déconnexion -->
-    <div class="px-3 pb-6 border-t border-white/10 pt-4">
+    <div class="px-3 pb-5 border-t border-slate-200 pt-4">
         <a href="<?= site_url('logout') ?>"
-           class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-violet-100 hover:bg-rose-500/90 hover:text-white transition">
+           class="sb-logout flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
             </svg>
@@ -103,19 +133,19 @@ $menu = [
 <div class="lg:ml-64 min-h-screen flex flex-col">
 
     <!-- ===================== HEADER ===================== -->
-    <header class="sticky top-0 z-20 h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6">
+    <header class="sticky top-0 z-20 h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 shadow-sm">
 
-        <!-- Gauche : burger (mobile) + Logo -->
+        <!-- Gauche : burger (mobile) + logo BASAN -->
         <div class="flex items-center gap-3">
-            <button id="btnMenu" class="lg:hidden p-2 rounded-lg hover:bg-slate-100" aria-label="Ouvrir le menu">
+            <button id="btnMenu" class="lg:hidden p-2 rounded-lg hover:bg-slate-100 text-slate-600" aria-label="Ouvrir le menu">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
                 </svg>
             </button>
-            <a href="<?= site_url('user/dashboard') ?>" class="flex items-center gap-2">
-                <!-- Remplacer par le vrai logo : <img src="<?= base_url('assets/img/logo-socolait.png') ?>" class="h-9" alt="Socolait"> -->
-                <span class="w-9 h-9 rounded-lg bg-violet-600 text-white font-bold flex items-center justify-center">S</span>
-                <span class="text-lg font-bold text-violet-700">Socolait <span class="text-slate-800">KPI</span></span>
+
+            <!-- Logo BASAN (image) -->
+            <a href="<?= site_url('utilisateur/dashboard') ?>" class="flex items-center">
+                <img src="<?= $logoBasan ?>" alt="BASAN" class="block h-11 w-auto">
             </a>
         </div>
 
@@ -123,8 +153,8 @@ $menu = [
         <div class="flex items-center gap-2 sm:gap-4">
 
             <!-- Notifications -->
-            <a href="<?= site_url('user/notifications') ?>"
-               class="relative p-2 rounded-full text-slate-500 hover:bg-slate-100 hover:text-violet-700 transition"
+            <a href="<?= site_url('utilisateur/notifications') ?>"
+               class="hover-icone relative p-2 rounded-full text-slate-500 hover:bg-slate-100 transition"
                aria-label="Notifications">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
@@ -138,41 +168,56 @@ $menu = [
 
             <!-- Menu du compte -->
             <div class="relative">
-                <button id="btnAccount" class="flex items-center gap-3 pl-2 pr-1 py-1 rounded-full hover:bg-slate-100 transition">
-                    <div class="hidden sm:block text-right leading-tight">
-                        <p class="text-sm font-semibold text-slate-800"><?= esc($fullName) ?></p>
-                        <p class="text-xs text-slate-500"><?= esc($departement) ?></p>
-                    </div>
+                <button id="btnAccount" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Menu du compte"
+                        class="flex items-center gap-1.5 rounded-full p-0.5 pr-1.5 hover:bg-slate-100 transition">
                     <?php if ($photo): ?>
                         <img src="<?= base_url('uploads/profils/' . esc($photo, 'url')) ?>" alt="Photo de profil"
-                             class="w-10 h-10 rounded-full object-cover ring-2 ring-violet-200">
+                             class="h-9 w-9 rounded-full object-cover">
                     <?php else: ?>
-                        <span class="w-10 h-10 rounded-full bg-violet-600 text-white text-sm font-semibold flex items-center justify-center ring-2 ring-violet-200">
+                        <span class="bg-brand flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold text-white">
                             <?= esc($initiales) ?>
                         </span>
                     <?php endif; ?>
-                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                     </svg>
                 </button>
 
                 <div id="accountMenu"
-                     class="hidden absolute right-0 mt-2 w-60 bg-white rounded-xl shadow-lg border border-slate-200 py-2">
-                    <div class="px-4 py-3 border-b border-slate-100 sm:hidden">
-                        <p class="text-sm font-semibold"><?= esc($fullName) ?></p>
-                        <p class="text-xs text-slate-500"><?= esc($departement) ?></p>
+                     class="absolute right-0 z-50 mt-2 hidden w-72 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
+                    <div class="flex items-center gap-3 rounded-lg bg-slate-50 p-3">
+                        <?php if ($photo): ?>
+                            <img src="<?= base_url('uploads/profils/' . esc($photo, 'url')) ?>" alt="Photo de profil"
+                                 class="h-11 w-11 shrink-0 rounded-full object-cover">
+                        <?php else: ?>
+                            <span class="bg-brand flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-base font-bold text-white">
+                                <?= esc($initiales) ?>
+                            </span>
+                        <?php endif; ?>
+                        <div class="min-w-0">
+                            <p class="truncate text-sm font-semibold text-slate-900"><?= esc($fullName) ?></p>
+                            <?php if ($email !== ''): ?>
+                                <p class="truncate text-xs text-slate-500"><?= esc($email) ?></p>
+                            <?php endif; ?>
+                            <span class="badge-role mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold">
+                                <?= esc($departement) ?>
+                            </span>
+                        </div>
                     </div>
-                    <a href="<?= site_url('user/profil') ?>" class="block px-4 py-2 text-sm hover:bg-violet-50 hover:text-violet-700">Mon profil</a>
-                    <a href="<?= site_url('user/mes-kpi') ?>" class="block px-4 py-2 text-sm hover:bg-violet-50 hover:text-violet-700">Mes KPI</a>
-                    <a href="<?= site_url('user/notifications') ?>" class="block px-4 py-2 text-sm hover:bg-violet-50 hover:text-violet-700">Notifications</a>
-                    <div class="border-t border-slate-100 my-1"></div>
-                    <a href="<?= site_url('logout') ?>" class="block px-4 py-2 text-sm text-rose-600 hover:bg-rose-50">Déconnexion</a>
+
+                    <a href="<?= site_url('logout') ?>"
+                       class="mt-2 flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                        </svg>
+                        Se déconnecter
+                    </a>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- Message flash (succès / erreur) -->
+    <!-- Messages flash -->
     <?php if (session()->getFlashdata('success')): ?>
         <div class="mx-4 sm:mx-6 mt-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm">
             <?= esc(session()->getFlashdata('success')) ?>
@@ -208,9 +253,18 @@ $menu = [
     const accountMenu = document.getElementById('accountMenu');
     btnAccount.addEventListener('click', (e) => {
         e.stopPropagation();
-        accountMenu.classList.toggle('hidden');
+        const ouvert = accountMenu.classList.toggle('hidden') === false;
+        btnAccount.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
     });
-    document.addEventListener('click', () => accountMenu.classList.add('hidden'));
+    document.addEventListener('click', (e) => {
+        if (!accountMenu.contains(e.target)) {
+            accountMenu.classList.add('hidden');
+            btnAccount.setAttribute('aria-expanded', 'false');
+        }
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') accountMenu.classList.add('hidden');
+    });
 </script>
 </body>
 </html>

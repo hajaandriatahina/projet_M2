@@ -20,6 +20,13 @@ $routes->group('directeur', ['filter' => 'role:Directeur'], static function (Rou
     $routes->get('dashboard', 'Directeur::dashboard');
     $routes->get('rapports', 'Directeur::rapports');
     $routes->get('planning', 'Directeur::planning');
+
+    $routes->get('notifications',        'Directeur\Notifications::index');
+    $routes->post('notifications/voir',  'Directeur\Notifications::voir');
+    $routes->post('notifications/email', 'Directeur\Notifications::email');
+    $routes->get('plan-action',         'Directeur\PlanAction::index');
+    $routes->post('plan-action/statut', 'Directeur\PlanAction::statut');
+    $routes->get('rapport', 'Directeur\Rapport::index');
 });
 
 $routes->group('validateur', ['filter' => 'role:Validateur'], static function (RouteCollection $routes) {

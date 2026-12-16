@@ -1,7 +1,8 @@
 <?php
 /**
  * app/Views/layouts/main.php
- * Layout principal : sidebar violette + header (style helpdesk).
+ * Layout principal (ADMIN) : sidebar claire + header — CodeIgniter 4
+ * Même design que user_layout.php : logo Socolait (sidebar), logo BASAN (header), aucun CDN.
  *
  * Dans une page :
  *   <?= $this->extend('layouts/main') ?>
@@ -19,6 +20,11 @@ $poste     = (string) $session->get('poste_travail');
 $menu      = ui_menu($role);
 $pageTitle = $title ?? 'Tableau de bord';
 $initials  = ui_initials($prenom, $nom);
+
+// Images (dossier public/assets/images/)
+$logoSocolait = base_url('assets/images/logo-socolait.png');
+$logoBasan    = base_url('assets/images/logo-basan.png');
+$accueil      = site_url(\App\Models\UserModel::homeFor($role) ?? 'login');
 ?>
 <!DOCTYPE html>
 <html lang="fr" class="h-full">
@@ -26,115 +32,105 @@ $initials  = ui_initials($prenom, $nom);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= esc($pageTitle) ?> | KPI Socolait</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <!-- DÉVELOPPEMENT : Tailwind CDN. PRODUCTION : css/tailwind.css recompilé. -->
     <link rel="stylesheet" href="<?= base_url('assets/css/app.css') ?>">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-                    colors: {
-                        primary: {
-                            50: '#f5f1fc', 100: '#ebe3f8', 200: '#d8c9f1', 300: '#bda4e6',
-                            400: '#a284da', 500: '#8a66cc', 600: '#6f4cb0', 700: '#5e3e98',
-                            800: '#4b3178', 900: '#382459'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <style>
+        /* Couleurs Socolait (remplacent la config Tailwind du CDN) */
+        .bg-sidebar      { background: linear-gradient(180deg, #ffffff 0%, #f1f6ff 100%); border-right: 1px solid #e2e8f0; }
+        .sb-texte        { color: #475569; }
+        .sb-texte:hover  { background-color: #eaf2ff; color: #1e3a8a; }
+        .sb-actif        { background: linear-gradient(135deg, #2563eb, #1e40af); color: #fff; box-shadow: 0 4px 10px rgba(37,99,235,.25); }
+        .sb-logout       { color: #64748b; }
+        .sb-logout:hover { background-color: #fee2e2; color: #dc2626; }
+        .nav-actif       { color: #1e3a8a; font-weight: 600; }
+        .avatar          { background-color: #151c6b; color: #fff; }
+        .badge-role      { background-color: #e0e7ff; color: #1e3a8a; }
+        .texte-brand     { color: #1e3a8a; }
+        body             { font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+    </style>
 </head>
 
-<body class="min-h-full bg-white font-sans text-slate-800 antialiased">
+<body class="min-h-full bg-slate-100 text-slate-800 antialiased">
 
     <!-- Voile (mobile) -->
-    <div id="overlay" class="fixed inset-0 z-30 hidden bg-slate-900/50 md:hidden"></div>
+    <div id="overlay" class="fixed inset-0 z-30 hidden bg-slate-900/50 lg:hidden"></div>
 
     <!-- ================= SIDEBAR ================= -->
     <aside id="sidebar"
-           class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-primary-700 text-white transition-transform duration-200 md:w-[76px] md:translate-x-0">
+           class="bg-sidebar fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col text-slate-700 shadow-lg transition-transform duration-200 lg:translate-x-0">
 
-        <!-- Logo -->
-        <div class="flex h-16 items-center justify-between px-5 md:justify-center md:px-0">
-            <a href="<?= site_url(\App\Models\UserModel::homeFor($role) ?? 'login') ?>" class="flex items-center gap-3">
-                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25">
-                    <?= ui_icon('logo', 'w-6 h-6') ?>
-                </span>
-                <span class="text-lg font-bold tracking-wide md:hidden">KPI Socolait</span>
-            </a>
-            <button type="button" id="sidebarClose" class="rounded-lg p-1.5 text-primary-100 hover:bg-white/10 md:hidden" aria-label="Fermer le menu">
+        <!-- Logo Socolait (image) -->
+        <div class="relative px-4 pb-4 pt-5">
+            <button type="button" id="sidebarClose" class="absolute right-3 top-3 rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 lg:hidden" aria-label="Fermer le menu">
                 <?= ui_icon('close', 'w-6 h-6') ?>
             </button>
+            <a href="<?= $accueil ?>" class="block">
+                <img src="<?= $logoSocolait ?>" alt="Socolait" class="mx-auto block h-auto w-36">
+            </a>
+            <p class="mt-2 text-center text-[11px] font-medium tracking-wide text-slate-500">
+                Groupe BASAN · KPI
+            </p>
         </div>
 
         <!-- Navigation -->
-        <nav class="mt-2 flex flex-col" aria-label="Navigation principale">
+        <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-2" aria-label="Navigation principale">
             <?php foreach ($menu as $item): $active = ui_is_active($item); ?>
                 <a href="<?= ui_url($item) ?>"
                    <?= $active ? 'aria-current="page"' : '' ?>
-                   class="group relative flex h-14 items-center gap-4 px-5 transition md:justify-center md:px-0
-                          <?= $active ? 'bg-primary-400 text-white' : 'text-primary-100 hover:bg-white/10 hover:text-white' ?>">
-                    <?= ui_icon($item['icon'], 'w-6 h-6 shrink-0') ?>
-                    <span class="text-sm font-medium md:hidden"><?= esc($item['label']) ?></span>
-
-                    <!-- Infobulle (desktop) -->
-                    <span class="pointer-events-none absolute left-full top-1/2 z-50 ml-3 hidden -translate-y-1/2 whitespace-nowrap rounded-md bg-slate-900 px-2.5 py-1 text-xs font-medium text-white opacity-0 shadow-lg transition group-hover:opacity-100 md:block">
-                        <?= esc($item['label']) ?><?= $item['path'] === null ? ' (bientôt)' : '' ?>
-                    </span>
+                   class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition <?= $active ? 'sb-actif' : 'sb-texte' ?>">
+                    <?= ui_icon($item['icon'], 'w-5 h-5 shrink-0') ?>
+                    <span class="flex-1"><?= esc($item['label']) ?></span>
+                    <?php if ($item['path'] === null): ?>
+                        <span class="text-[10px] font-semibold uppercase opacity-60">bientôt</span>
+                    <?php endif; ?>
                 </a>
             <?php endforeach; ?>
         </nav>
 
         <!-- Déconnexion -->
-        <div class="mt-auto pb-3">
+        <div class="border-t border-slate-200 px-3 pb-5 pt-4">
             <a href="<?= site_url('logout') ?>"
-               class="group relative flex h-14 items-center gap-4 px-5 text-primary-100 transition hover:bg-white/10 hover:text-white md:justify-center md:px-0">
-                <?= ui_icon('logout', 'w-6 h-6 shrink-0') ?>
-                <span class="text-sm font-medium md:hidden">Se déconnecter</span>
-                <span class="pointer-events-none absolute left-full top-1/2 z-50 ml-3 hidden -translate-y-1/2 whitespace-nowrap rounded-md bg-slate-900 px-2.5 py-1 text-xs font-medium text-white opacity-0 shadow-lg transition group-hover:opacity-100 md:block">
-                    Se déconnecter
-                </span>
+               class="sb-logout flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition">
+                <?= ui_icon('logout', 'w-5 h-5 shrink-0') ?>
+                Se déconnecter
             </a>
         </div>
     </aside>
 
     <!-- ================= CONTENU ================= -->
-    <div class="flex min-h-screen flex-col md:pl-[76px]">
+    <div class="flex min-h-screen flex-col lg:ml-64">
 
         <!-- ---------- HEADER ---------- -->
-        <header class="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-slate-50/90 px-4 backdrop-blur sm:px-6 lg:px-8">
+        <header class="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 shadow-sm sm:px-6 lg:px-8">
 
             <div class="flex items-center gap-3">
                 <!-- Burger (mobile) -->
-                <button type="button" id="sidebarOpen" class="rounded-lg p-2 text-slate-600 hover:bg-slate-200/70 md:hidden" aria-label="Ouvrir le menu">
+                <button type="button" id="sidebarOpen" class="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden" aria-label="Ouvrir le menu">
                     <?= ui_icon('menu', 'w-6 h-6') ?>
                 </button>
 
+                <!-- Logo BASAN (image) -->
+                <a href="<?= $accueil ?>" class="flex items-center">
+                    <img src="<?= $logoBasan ?>" alt="BASAN" class="block h-11 w-auto">
+                </a>
+
                 <!-- Liens du header -->
-                <nav class="hidden items-center gap-1 lg:flex" aria-label="Navigation secondaire">
+                <nav class="ml-4 hidden items-center gap-1 xl:flex" aria-label="Navigation secondaire">
                     <?php foreach (array_slice($menu, 0, 4) as $item): $active = ui_is_active($item); ?>
                         <a href="<?= ui_url($item) ?>"
-                           class="rounded-md px-3 py-2 text-sm transition
-                                  <?= $active ? 'font-semibold text-primary-700' : 'text-slate-600 hover:bg-slate-200/60 hover:text-slate-900' ?>">
+                           class="rounded-md px-3 py-2 text-sm transition <?= $active ? 'nav-actif' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' ?>">
                             <?= esc($item['label']) ?>
                         </a>
                     <?php endforeach; ?>
                 </nav>
 
-                <!-- Titre (mobile) -->
-                <span class="text-base font-semibold text-slate-800 lg:hidden"><?= esc($pageTitle) ?></span>
+                <!-- Titre (écrans moyens) -->
+                <span class="hidden text-base font-semibold text-slate-800 sm:inline xl:hidden"><?= esc($pageTitle) ?></span>
             </div>
 
             <div class="flex items-center gap-2 sm:gap-3">
-                <span class="hidden text-sm font-semibold text-slate-700 xl:block"><?= esc(ui_date_fr()) ?></span>
+                <span class="hidden text-sm font-semibold text-slate-700 2xl:block"><?= esc(ui_date_fr()) ?></span>
 
-                <button type="button" id="headerSearch" class="rounded-lg p-2 text-slate-500 hover:bg-slate-200/70 hover:text-slate-800" aria-label="Rechercher">
+                <button type="button" id="headerSearch" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800" aria-label="Rechercher">
                     <?= ui_icon('search', 'w-5 h-5') ?>
                 </button>
 
@@ -145,22 +141,22 @@ $initials  = ui_initials($prenom, $nom);
                 <!-- Menu utilisateur -->
                 <div class="relative">
                     <button type="button" id="userBtn" aria-haspopup="true" aria-expanded="false"
-                            class="flex items-center gap-1.5 rounded-full p-0.5 pr-1.5 hover:bg-slate-200/70">
-                        <span class="flex h-9 w-9 items-center justify-center rounded-full bg-primary-400 text-sm font-bold text-white">
+                            class="flex items-center gap-1.5 rounded-full p-0.5 pr-1.5 hover:bg-slate-100">
+                        <span class="avatar flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold">
                             <?= esc($initials) ?>
                         </span>
                         <?= ui_icon('chevron', 'w-4 h-4 text-slate-500') ?>
                     </button>
 
-                    <div id="userMenu" class="absolute right-0 mt-2 hidden w-72 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
+                    <div id="userMenu" class="absolute right-0 z-50 mt-2 hidden w-72 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
                         <div class="flex items-center gap-3 rounded-lg bg-slate-50 p-3">
-                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-400 text-base font-bold text-white">
+                            <span class="avatar flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-base font-bold">
                                 <?= esc($initials) ?>
                             </span>
                             <div class="min-w-0">
                                 <p class="truncate text-sm font-semibold text-slate-900"><?= esc(trim($prenom . ' ' . $nom)) ?></p>
                                 <p class="truncate text-xs text-slate-500"><?= esc($email) ?></p>
-                                <span class="mt-1 inline-block rounded-full bg-primary-100 px-2 py-0.5 text-[11px] font-semibold text-primary-800">
+                                <span class="badge-role mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold">
                                     <?= esc($role) ?>
                                 </span>
                             </div>

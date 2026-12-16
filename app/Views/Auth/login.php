@@ -1,241 +1,232 @@
 <?php
 /**
  * app/Views/login.php
- * Page de connexion moderne — CodeIgniter 4 + Tailwind CSS
- * - Tailwind via CDN (aucune recompilation nécessaire en développement)
- * - Tient sur un seul écran : aucun scroll sur la page
+ * Page de connexion plein écran — CodeIgniter 4 (CSS intégré)
+ * Gauche : logo, slogan, photo de l'usine et valeurs
+ * Droite : formulaire
+ * Aucun CDN, aucune carte flottante
  */
 $validation = $validation ?? \Config\Services::validation();
+$logo  = base_url('assets/images/logo-socolait.png');
+$photo = base_url('assets/images/login-usine.png');
 ?>
 <!DOCTYPE html>
-<html lang="fr" class="h-full overflow-hidden">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Connexion | KPI Socolait</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <!--
-        DÉVELOPPEMENT : Tailwind CDN (génère les classes à la volée).
-        PRODUCTION   : remplacer par <link href="<?= base_url('css/tailwind.css') ?>"> après recompilation.
-    -->
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-                    colors: {
-                        brand: {
-                            50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd',
-                            400: '#60a5fa', 500: '#2563eb', 600: '#1d4ed8', 700: '#1e40af',
-                            800: '#1e3a8a', 900: '#172554'
-                        }
-                    },
-                    keyframes: {
-                        float: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-10px)' } }
-                    },
-                    animation: { float: 'float 6s ease-in-out infinite' }
-                }
-            }
-        }
-    </script>
-
-    <!-- Animation des barres (balayage lumineux) -->
     <style>
-        .lumiere-bar { position: relative; overflow: hidden; animation: lumiere-pulse 2.4s ease-in-out infinite; animation-delay: var(--d); }
-        .lumiere-bar::after {
-            content: ''; position: absolute; inset: 0;
-            background: linear-gradient(180deg, transparent 0%, rgba(255,255,255,.65) 50%, transparent 100%);
-            transform: translateY(-100%);
-            animation: lumiere-sweep 2.4s ease-in-out infinite; animation-delay: var(--d);
-        }
-        @keyframes lumiere-sweep { 0% { transform: translateY(-100%); } 60%, 100% { transform: translateY(100%); } }
-        @keyframes lumiere-pulse { 0%, 100% { filter: brightness(1); } 30% { filter: brightness(1.35); } }
-        .dots { background-image: radial-gradient(rgba(255,255,255,.18) 1px, transparent 1px); background-size: 22px 22px; }
+        *{box-sizing:border-box;margin:0;padding:0}
+        html,body{height:100%}
+        body{display:flex;overflow:hidden;background:#fff;color:#1e293b;font-family:"Segoe UI",system-ui,Arial,sans-serif}
+        img,svg{display:block}
+        .visuel{width:55%;height:100%;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(180deg,#cfe8ff 0%,#f4faff 30%,#5fb2f2 62%,#1693e9 100%)}
+        .entete{flex-shrink:0;text-align:center;padding:4vh 32px 0;position:relative;z-index:1}
+        .entete img{height:18vh;margin:0 auto}
+        .slogan{margin-top:2vh;font-size:clamp(20px,3.4vh,32px);font-weight:600;font-style:italic;line-height:1.35;color:#1e3a8a}
+        .photo{flex:1;min-height:0;position:relative}
+        .photo img{position:absolute;left:0;bottom:0;width:100%;height:85%;object-fit:cover;object-position:65% bottom;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 30%);mask-image:linear-gradient(to bottom,transparent,#000 30%)}
+        .valeurs{flex-shrink:0;position:relative;background:#1e3a8a;color:#fff}
+        .vague{position:absolute;left:0;bottom:100%;width:100%;height:40px;margin-bottom:-1px}
+        .valeurs ul{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;padding:20px 0;text-align:center;font-size:14px;font-weight:600}
+        .valeurs li+li{border-left:1px solid rgba(255,255,255,.4)}
+        .valeurs li svg{width:28px;height:28px;margin:0 auto 6px}
+        .formulaire{width:45%;height:100%;overflow-y:auto;display:flex;padding:24px clamp(24px,5vw,80px)}
+        .boite{width:100%;max-width:448px;margin:auto;text-align:center}
+        .logo{height:clamp(64px,12vh,96px);margin:0 auto}
+        h1{margin-top:2vh;font-size:36px;font-weight:800;color:#1e3a8a}
+        .sous-titre{margin-top:6px;color:#475569}
+        .separateur{display:flex;align-items:center;gap:16px;margin:2.5vh 0;color:#1d4ed8}
+        .separateur span{flex:1;height:1px;background:#1d4ed8}
+        .separateur svg{width:16px;height:20px}
+        .alerte{margin-bottom:16px;padding:12px 16px;border:1px solid;border-radius:12px;font-size:14px;text-align:left;display:flex;gap:12px}
+        .alerte svg{width:20px;height:20px;flex-shrink:0}
+        .erreur{color:#b91c1c;background:#fef2f2;border-color:#fecaca}
+        .succes{color:#15803d;background:#f0fdf4;border-color:#bbf7d0}
+        form{text-align:left}
+        .champ{margin-bottom:18px}
+        .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+        .saisie{position:relative}
+        .saisie input{width:100%;height:56px;padding:0 56px;border:1px solid #bfdbfe;border-radius:12px;font:inherit;outline:none}
+        .saisie input:focus{border-color:#1d4ed8;box-shadow:0 0 0 4px rgba(59,130,246,.15)}
+        .saisie input.invalide{border-color:#f87171}
+        .icone{position:absolute;left:16px;top:16px;width:24px;height:24px;color:#1e3a8a;pointer-events:none}
+        .oeil{position:absolute;right:0;top:0;height:56px;padding:0 16px;border:0;background:none;color:#1e3a8a;cursor:pointer}
+        .oeil svg{width:24px;height:24px}
+        .hidden{display:none!important}
+        .message-champ{margin-top:6px;font-size:12px;color:#dc2626}
+        .options{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;font-size:14px;color:#475569}
+        .options label{display:flex;align-items:center;gap:10px;cursor:pointer}
+        .options input{width:16px;height:16px}
+        .options a{color:#1d4ed8;font-weight:600;text-decoration:none}
+        .bouton{width:100%;height:56px;display:flex;align-items:center;justify-content:center;gap:12px;border:0;border-radius:12px;background:#1e3a8a;color:#fff;font:600 18px inherit;font-family:inherit;font-size:18px;font-weight:600;cursor:pointer;box-shadow:0 10px 15px -3px rgba(0,0,0,.15)}
+        .bouton:hover{background:#1e40af}
+        .bouton svg{width:24px;height:24px}
+        .aide{margin-top:3vh;font-size:14px;color:#64748b}
+        a:focus-visible,button:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+        @media(max-width:767px){.visuel{display:none}.formulaire{width:100%}}
     </style>
 </head>
 
-<body class="relative h-screen overflow-hidden bg-slate-100 font-sans flex items-center justify-center p-4 sm:p-6 lg:p-8">
+<body>
 
-    <!-- Fond décoratif -->
-    <div class="pointer-events-none absolute -top-32 -left-32 w-[28rem] h-[28rem] rounded-full bg-brand-400/30 blur-3xl"></div>
-    <div class="pointer-events-none absolute -bottom-40 -right-32 w-[30rem] h-[30rem] rounded-full bg-indigo-400/25 blur-3xl"></div>
+    <!-- ==================== GAUCHE : VISUEL SOCOLAIT ==================== -->
+    <section class="visuel">
 
-    <!-- ============ CARTE ============ -->
-    <main class="relative w-full max-w-5xl h-full max-h-[640px] bg-white/90 backdrop-blur rounded-3xl shadow-[0_30px_80px_-20px_rgba(30,64,175,.35)] ring-1 ring-slate-200/70 overflow-hidden grid grid-cols-1 md:grid-cols-[1.05fr_1fr] md:gap-2 p-3">
+        <!-- Logo + slogan -->
+        <div class="entete">
+            <img src="<?= $logo ?>" alt="Socolait" >
+            <p class="slogan">
+                Ensemble pour une nutrition<br>de qualité
+            </p>
+        </div>
 
-        <!-- ============ PANNEAU GAUCHE ============ -->
-        <section class="relative hidden md:flex min-h-0 flex-col justify-between rounded-2xl bg-gradient-to-br from-brand-500 via-brand-600 to-brand-900 text-white p-9 lg:p-10 overflow-hidden">
+        <!-- Photo de l'usine -->
+        <div class="photo">
+            <img src="<?= $photo ?>" alt="Verre de lait devant l'usine Socolait">
+        </div>
 
-            <div class="dots absolute inset-0"></div>
-            <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-white/10"></div>
-            <div class="absolute top-1/2 -right-24 w-64 h-64 rounded-full bg-white/10"></div>
-            <div class="absolute -bottom-28 left-10 w-80 h-80 rounded-full bg-white/5"></div>
+        <!-- Vague + valeurs -->
+        <div class="valeurs">
+            <svg class="vague" viewBox="0 0 800 40" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 4C200 0 350 38 560 34C660 32 740 20 800 14V40H0Z" fill="#dc2626"/>
+                <path d="M0 14C200 10 350 46 560 41C660 39 740 28 800 22V40H0Z" fill="#1e3a8a"/>
+            </svg>
 
-            <!-- Logo -->
-            <div class="relative flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-white/20 ring-1 ring-white/30 backdrop-blur flex items-center justify-center">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 14l4-4 4 4 5-6"/>
+            <ul>
+                <li>
+                    <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 21v-6M12 21v-9M19 21v-12M4 11l6-6 3 3 6-6M15 2h4v4"/>
                     </svg>
-                </div>
-                <span class="text-xl font-bold tracking-wide">KPI Socolait</span>
+                    Performance
+                </li>
+                <li>
+                    <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="9" r="6"/><path d="M9.5 9l2 2 3-3.5M8.5 14.5L7 22l5-3 5 3-1.5-7.5"/>
+                    </svg>
+                    Qualité
+                </li>
+                <li>
+                    <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M2 7l4-2 4 2 3-1 5-1 4 2v8l-3 1-5 4-8-5-4-1zM13 6l-4 5c1.5 1.5 3 1 5-1l5 5"/>
+                    </svg>
+                    Engagement
+                </li>
+                <li>
+                    <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M20 4C9 3 4 9 5 15c1 5 8 6 12 2 3-3 3-8 3-13zM4 21c3-6 7-9 11-11"/>
+                    </svg>
+                    Durabilité
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ==================== DROITE : FORMULAIRE ==================== -->
+    <section class="formulaire">
+
+        <div class="boite">
+
+            <!-- Logo + titre -->
+            <div>
+                <img src="<?= $logo ?>" alt="Socolait" class="logo">
+                <h1>Connexion</h1>
+                <p class="sous-titre">Digitalisation et Automatisation KPI</p>
             </div>
 
-            <!-- Texte principal -->
-            <div class="relative">
-                <span class="inline-flex items-center gap-2 rounded-full bg-white/15 ring-1 ring-white/25 px-3 py-1 text-xs font-medium text-blue-50">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span> Espace de pilotage
-                </span>
-
-                <h1 class="mt-4 text-4xl lg:text-5xl font-extrabold leading-[1.1] tracking-tight">
-                    Welcome<br>Back !
-                </h1>
-
-                <p class="mt-4 text-blue-100 text-base leading-relaxed max-w-sm">
-                    Suivez, saisissez et validez vos indicateurs de performance en un seul endroit.
-                </p>
-
-                <!-- Pastilles -->
-                <div class="mt-5 flex flex-wrap gap-2">
-                    <span class="rounded-lg bg-white/15 ring-1 ring-white/20 px-3 py-1 text-xs font-semibold">Sécurité</span>
-                    <span class="rounded-lg bg-white/15 ring-1 ring-white/20 px-3 py-1 text-xs font-semibold">Qualité</span>
-                    <span class="rounded-lg bg-white/15 ring-1 ring-white/20 px-3 py-1 text-xs font-semibold">Coûts</span>
-                    <span class="rounded-lg bg-white/15 ring-1 ring-white/20 px-3 py-1 text-xs font-semibold">Délais</span>
-                    <span class="rounded-lg bg-white/15 ring-1 ring-white/20 px-3 py-1 text-xs font-semibold">Personnel</span>
-                </div>
-
-                <!-- Barres animées -->
-                <div class="mt-6 flex items-end gap-3 h-20">
-                    <div class="lumiere-bar w-8 rounded-t-lg bg-white/30 h-8"  style="--d:0s"></div>
-                    <div class="lumiere-bar w-8 rounded-t-lg bg-white/40 h-12" style="--d:.15s"></div>
-                    <div class="lumiere-bar w-8 rounded-t-lg bg-white/50 h-10" style="--d:.3s"></div>
-                    <div class="lumiere-bar w-8 rounded-t-lg bg-white/70 h-20" style="--d:.45s"></div>
-                    <div class="lumiere-bar w-8 rounded-t-lg bg-white/60 h-16" style="--d:.6s"></div>
-                </div>
+            <!-- Séparateur goutte -->
+            <div class="separateur" aria-hidden="true">
+                <span></span>
+                <svg fill="currentColor" viewBox="0 0 16 20"><path d="M8 0C5 5 1 9 1 13a7 7 0 0014 0C15 9 11 5 8 0z"/></svg>
+                <span></span>
             </div>
 
-            <p class="relative text-xs text-blue-200">&copy; <?= date('Y') ?> Socolait. Tous droits réservés.</p>
-        </section>
+            <!-- Messages flash -->
+            <?php if (session()->getFlashdata('error')): ?>
+                <div class="alerte erreur">
+                    <svg fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10A8 8 0 11 2 10a8 8 0 0116 0zm-8-4a1 1 0 00-1 1v3a1 1 0 002 0V7a1 1 0 00-1-1zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/>
+                    </svg>
+                    <span><?= esc(session()->getFlashdata('error')) ?></span>
+                </div>
+            <?php endif; ?>
 
-        <!-- ============ PANNEAU DROIT ============ -->
-        <section class="min-h-0 flex flex-col justify-center overflow-y-auto px-6 sm:px-10 lg:px-12 py-6">
-            <div class="w-full max-w-sm mx-auto">
+            <?php if (session()->getFlashdata('success')): ?>
+                <div class="alerte succes">
+                    <?= esc(session()->getFlashdata('success')) ?>
+                </div>
+            <?php endif; ?>
 
-                <!-- Logo mobile -->
-                <div class="md:hidden mb-6 flex items-center gap-2 text-brand-600 font-bold text-lg">
-                    <div class="w-9 h-9 rounded-xl bg-brand-500 text-white flex items-center justify-center">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 14l4-4 4 4 5-6"/>
-                        </svg>
+            <form action="<?= site_url('login') ?>" method="post" novalidate>
+                <?= csrf_field() ?>
+
+                <!-- Email -->
+                <div class="champ">
+                    <label for="email" class="sr-only">Adresse e-mail</label>
+                    <div class="saisie">
+                        <svg class="icone" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M4 5h16a2 2 0 011.9 1.4L12 12.8 2.1 6.4A2 2 0 014 5zM2 8.8l10 6.400 10-6.400V17a2 2 0 01-2 2H4a2 2 0 01-2-2z"/>
+                            </svg>
+                        <input type="email" id="email" name="email" value="<?= esc(old('email')) ?>"
+                               placeholder="Adresse e-mail" autocomplete="email" required autofocus
+                               class="<?= $validation->hasError('email') ? 'invalide' : '' ?>">
                     </div>
-                    KPI Socolait
+                    <?php if ($validation->hasError('email')): ?>
+                        <p class="message-champ"><?= esc($validation->getError('email')) ?></p>
+                    <?php endif; ?>
                 </div>
 
-                <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight">Connexion</h2>
-                <p class="mt-2 text-sm text-slate-500 leading-6">Entrez vos identifiants pour accéder à votre espace.</p>
-
-                <!-- Messages flash -->
-                <?php if (session()->getFlashdata('error')): ?>
-                    <div class="mt-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                        <svg class="w-5 h-5 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M18 10A8 8 0 11 2 10a8 8 0 0116 0zm-8-4a1 1 0 00-1 1v3a1 1 0 002 0V7a1 1 0 00-1-1zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/>
-                        </svg>
-                        <span><?= esc(session()->getFlashdata('error')) ?></span>
+                <!-- Mot de passe -->
+                <div class="champ">
+                    <label for="password" class="sr-only">Mot de passe</label>
+                    <div class="saisie">
+                        <svg class="icone" fill="currentColor" viewBox="0 0 24 24">
+                                <path fill-rule="evenodd" clip-rule="evenodd" d="M7 9V7a5 5 0 0110 0v2h1a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2v-9a2 2 0 012-2zm2 0h6V7a3 3 0 00-6 0zm3 4a1.800 1.800 0 00-1 3.300V19h2v-2.700a1.800 1.800 0 00-1-3.300z"/>
+                            </svg>
+                        <input type="password" id="password" name="password" placeholder="Mot de passe"
+                               autocomplete="current-password" required
+                               class="<?= $validation->hasError('password') ? 'invalide' : '' ?>">
+                        <button type="button" id="togglePwd" aria-label="Afficher le mot de passe" aria-pressed="false"
+                                class="oeil">
+                            <svg id="eyeOn" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                            <svg id="eyeOff" class="hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/>
+                            </svg>
+                        </button>
                     </div>
-                <?php endif; ?>
+                    <?php if ($validation->hasError('password')): ?>
+                        <p class="message-champ"><?= esc($validation->getError('password')) ?></p>
+                    <?php endif; ?>
+                </div>
 
-                <?php if (session()->getFlashdata('success')): ?>
-                    <div class="mt-5 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
-                        <?= esc(session()->getFlashdata('success')) ?>
-                    </div>
-                <?php endif; ?>
-
-                <form action="<?= site_url('login') ?>" method="post" class="mt-7 space-y-5" novalidate>
-                    <?= csrf_field() ?>
-
-                    <!-- Email -->
-                    <div>
-                        <label for="email" class="block text-sm font-semibold text-slate-700 mb-2">Adresse e-mail</label>
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400 pointer-events-none">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l9 6 9-6M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                                </svg>
-                            </span>
-                            <input type="email" id="email" name="email" value="<?= esc(old('email')) ?>"
-                                   placeholder="nom@basan.com" autocomplete="email" required autofocus
-                                   class="block w-full h-12 rounded-xl border bg-slate-50 pl-12 pr-4 text-sm text-slate-800 placeholder-slate-400 outline-none transition
-                                          hover:border-slate-300 focus:bg-white focus:ring-4 focus:ring-brand-500/15 focus:border-brand-500
-                                          <?= $validation->hasError('email') ? 'border-red-400' : 'border-slate-200' ?>">
-                        </div>
-                        <?php if ($validation->hasError('email')): ?>
-                            <p class="mt-1.5 text-xs text-red-600"><?= esc($validation->getError('email')) ?></p>
-                        <?php endif; ?>
-                    </div>
-
-                    <!-- Mot de passe -->
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-2">
-                            <label for="password" class="block text-sm font-semibold text-slate-700">Mot de passe</label>
-                            <a href="#" class="text-xs font-semibold text-brand-600 hover:text-brand-700 hover:underline whitespace-nowrap">Mot de passe oublié ?</a>
-                        </div>
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400 pointer-events-none">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4"/>
-                                </svg>
-                            </span>
-                            <input type="password" id="password" name="password" placeholder="••••••••"
-                                   autocomplete="current-password" required
-                                   class="block w-full h-12 rounded-xl border bg-slate-50 pl-12 pr-12 text-sm text-slate-800 placeholder-slate-400 outline-none transition
-                                          hover:border-slate-300 focus:bg-white focus:ring-4 focus:ring-brand-500/15 focus:border-brand-500
-                                          <?= $validation->hasError('password') ? 'border-red-400' : 'border-slate-200' ?>">
-                            <button type="button" id="togglePwd" aria-label="Afficher le mot de passe" aria-pressed="false"
-                                    class="absolute inset-y-0 right-0 flex items-center px-4 text-slate-400 hover:text-slate-600">
-                                <svg id="eyeOn" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                                </svg>
-                                <svg id="eyeOff" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/>
-                                </svg>
-                            </button>
-                        </div>
-                        <?php if ($validation->hasError('password')): ?>
-                            <p class="mt-1.5 text-xs text-red-600"><?= esc($validation->getError('password')) ?></p>
-                        <?php endif; ?>
-                    </div>
-
-                    <!-- Se souvenir -->
-                    <label class="flex items-center gap-2.5 cursor-pointer select-none">
-                        <input type="checkbox" name="remember" value="1"
-                               class="w-4 h-4 rounded border-slate-300 text-brand-500 focus:ring-brand-500">
-                        <span class="text-sm text-slate-600">Se souvenir de moi</span>
+                <!-- Se souvenir + mot de passe oublié -->
+                <div class="options">
+                    <label>
+                        <input type="checkbox" name="remember" value="1">
+                        <span>Se souvenir de moi</span>
                     </label>
+                    <a href="#">Mot de passe oublié ?</a>
+                </div>
 
-                    <!-- Bouton -->
-                    <button type="submit"
-                            class="group w-full h-12 rounded-xl bg-gradient-to-r from-brand-500 to-brand-600 font-semibold text-white
-                                   shadow-lg shadow-brand-500/30 transition hover:shadow-xl hover:shadow-brand-500/40 hover:from-brand-600 hover:to-brand-700
-                                   focus:outline-none focus:ring-4 focus:ring-brand-500/30 active:scale-[.99] flex items-center justify-center gap-2">
-                        Se connecter
-                        <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>
-                        </svg>
-                    </button>
-                </form>
+                <!-- Bouton -->
+                <button type="submit"
+                        class="bouton">
+                    <svg fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <path d="M3 12h12M11 8l4 4-4 4M14 4h5a2 2 0 012 2v12a2 2 0 01-2 2h-5"/>
+                    </svg>
+                    Se connecter
+                </button>
+            </form>
 
-                <p class="mt-6 text-center text-sm text-slate-500">
-                    Pas de compte ? <span class="font-medium text-slate-700">Contactez l'administrateur.</span>
-                </p>
-            </div>
-        </section>
-    </main>
+            <p class="aide">
+                Pas de compte ? <span>Contactez l'administrateur.</span>
+            </p>
+        </div>
+    </section>
 
     <script>
         const pwd = document.getElementById('password');
