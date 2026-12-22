@@ -67,7 +67,7 @@ class Database extends Config
     $this->default['username'] = env('DB_USER', env('database.default.username', 'postgres'));
     $this->default['password'] = env('DB_PASS', env('database.default.password', ''));
     $this->default['database'] = env('DB_NAME', env('database.default.database', 'kpi_socolaitl'));
-    $this->default['port']     = (int) env('DB_PORT', env('database.default.port', 5432));
+    $this->default['port'] = (int) env('DB_PORT', 5432) ?: 5432;
 
     // Ne pas afficher les erreurs SQL détaillées en ligne
     $this->default['DBDebug'] = ENVIRONMENT !== 'production';
