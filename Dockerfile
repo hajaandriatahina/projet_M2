@@ -1,52 +1,18 @@
+FROM php:8.3-apache
 
-FROM php:8.4-apache
+RUN apt-get update && apt-get install -y libicu-dev libpq-dev unzip git \
+ && docker-php-ext-install intl pgsql pdo_pgsql \
+ && a2enmod rewrite
 
-# Installer les dépendances système et extensions PHP
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    libicu-dev \
-    libonig-dev \
-    libpq-dev \
-    unzip \
-    && docker-php-ext-install \
-        intl \
-        mbstring \
-        pdo_pgsql \
-        pgsql \
-    && a2enmod rewrite headers \
-    && rm -rf /var/lib/apt/lists/*
-
-# Installer Composer
-COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
-
-# Définir le répertoire de travail
-WORKDIR /var/www/html
-
-# Configurer Apache pour utiliser le dossier public de CodeIgniter
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
+RUN sed -ri 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/*.conf /etc/apache2/apache2.conf \
+ && sed -ri 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf \
+ && sed -i 's/Listen 80/Listen 10000/' /etc/apache2/ports.conf \
+ && sed -i 's/:80>/:10000>/' /etc/apache2/sites-available/000-default.conf
 
-RUN sed -ri \
-    's!/var/www/html!/var/www/html/public!g' \
-    /etc/apache2/sites-available/000-default.conf
-
-RUN printf '%s\n' \
-    '<Directory /var/www/html/public>' \
-    '    AllowOverride All' \
-    '    Require all granted' \
-    '</Directory>' \
-    > /etc/apache2/conf-available/ci4-public.conf \
-    && a2enconf ci4-public
-
-# Copier le projet
-COPY . .
-
-# Installer les dépendances PHP
-RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
-
-# Préparer les permissions CodeIgniter
-RUN mkdir -p writable/cache writable/logs writable/session writable/uploads \
-    && chown -R www-data:www-data writable \
-    && chmod -R 775 writable
-
-EXPOSE 80
-
-CMD ["apache2-foreground"]
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+COPY . /var/www/html
+WORKDIR /var/www/html
+RUN composer install --no-dev --optimize-autoloader \
+ && mkdir -p writable/cache writable/logs writable/session writable/uploads \
+ && chown -R www-data:www-data writable

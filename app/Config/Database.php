@@ -58,39 +58,22 @@ class Database extends Config
         ],
     ];
 
-    public function __construct()
-    {
-        parent::__construct();
+   public function __construct()
+{
+    parent::__construct();
 
-        // Load database settings from .env
-        $this->default['hostname'] = env(
-            'database.default.hostname',
-            'localhost'
-        );
+    // Variables Render en priorité, sinon le fichier .env local
+    $this->default['hostname'] = env('DB_HOST', env('database.default.hostname', 'localhost'));
+    $this->default['username'] = env('DB_USER', env('database.default.username', 'postgres'));
+    $this->default['password'] = env('DB_PASS', env('database.default.password', ''));
+    $this->default['database'] = env('DB_NAME', env('database.default.database', 'kpi_socolaitl'));
+    $this->default['port']     = (int) env('DB_PORT', env('database.default.port', 5432));
 
-        $this->default['username'] = env(
-            'database.default.username',
-            'postgres'
-        );
+    // Ne pas afficher les erreurs SQL détaillées en ligne
+    $this->default['DBDebug'] = ENVIRONMENT !== 'production';
 
-        $this->default['password'] = env(
-            'database.default.password',
-            ''
-        );
-
-        $this->default['database'] = env(
-            'database.default.database',
-            'kpi_socolaitl'
-        );
-
-        $this->default['port'] = (int) env(
-            'database.default.port',
-            5432
-        );
-
-        // Use tests database during automated tests
-        if (ENVIRONMENT === 'testing') {
-            $this->defaultGroup = 'tests';
-        }
+    if (ENVIRONMENT === 'testing') {
+        $this->defaultGroup = 'tests';
     }
+}
 }
