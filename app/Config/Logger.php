@@ -77,6 +77,14 @@ class Logger extends BaseConfig
      * @var array<class-string<HandlerInterface>, array<string, int|list<string>|string>>
      */
     public array $handlers = [
+    'CodeIgniter\Log\Handlers\ErrorlogHandler' => [
+        'handles' => ['critical', 'alert', 'emergency', 'error'],
+    ],
+
+    'CodeIgniter\Log\Handlers\FileHandler' => [
+        // vos réglages actuels, sans les modifier
+    ],
+
         /*
          * --------------------------------------------------------------------
          * File Handler
